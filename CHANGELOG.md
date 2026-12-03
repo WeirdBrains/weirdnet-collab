@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-03
+
 ### Added
 
 - `Project::accept_consent_logged` and `accept_revocation_logged` take in a grant or revocation from the owner's node with the audit entry the owner signed for it (`AuditEntry::for_grant`, `for_revocation`), so remote consent shows in the audit as the owner's act. The plain `accept_consent` and `accept_revocation` still log nothing.
