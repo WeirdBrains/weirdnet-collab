@@ -2,6 +2,12 @@
 
 Running log for [weirdnet-collab](https://github.com/WeirdBrains/weirdnet-collab), newest first. Shared rules: the collective `AGENTS.md` and this repo's [AGENTS.md](AGENTS.md).
 
+## 2026-12-02 - Released 0.1.1: random invite ids
+
+**What changed:** invite ids are 128 bits from the OS random source (`i` and 32 hex digits) instead of the creator, the time and a counter, so a link cannot be guessed. Other record ids keep the old form. A new test checks the length, the alphabet and that 64 ids never repeat (24 tests in all).
+
+**Release:** tag v0.1.1, published on crates.io after green CI on 5327079. A patch release: the API is unchanged; `create_invite` panics only if the OS random source fails.
+
 ## 2026-12-02 - Released 0.1.0
 
 Tag v0.1.0, release commit e49413e, published on crates.io after green CI on 1063f24.
