@@ -2,6 +2,10 @@
 
 Running log for [weirdnet-collab](https://github.com/WeirdBrains/weirdnet-collab), newest first. Shared rules: the collective `AGENTS.md` and this repo's [AGENTS.md](AGENTS.md).
 
+## 2026-12-02 - Released 0.1.0
+
+Tag v0.1.0, release commit e49413e, published on crates.io after green CI on 1063f24.
+
 ## 2026-12-02 - First version (C1 permission model)
 
 **What changed:** the whole crate: ids, role table with gates, signed rules, consent grants and revocations, `Project::decide` with a reason chain, invites with host approval, and the audit log with host-only signed deletion and merge.
