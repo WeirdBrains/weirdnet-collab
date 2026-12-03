@@ -506,3 +506,17 @@ fn the_audit_logs_of_two_nodes_merge_without_repeats_and_reject_forgeries() {
     let mut fresh = Project::new("summer-beat", &w.host, table(), T).unwrap();
     assert_eq!(fresh.merge_audit(&forged), forged.entries().len() - 1, "the tampered entry is refused");
 }
+
+#[test]
+fn invite_ids_are_128_random_bits() {
+    let mut w = world();
+    let mut seen = std::collections::HashSet::new();
+    for _ in 0..64 {
+        let inv = w.p.create_invite(&w.host, spec("viewer"), T).unwrap();
+        let id = inv.id.as_str().to_string();
+        assert_eq!(id.len(), 33, "i and 32 hex digits");
+        assert!(id.starts_with('i') && id[1..].bytes().all(|c| c.is_ascii_hexdigit()));
+        assert!(!id.contains(&T.to_string()), "no time in the id");
+        assert!(seen.insert(id), "no repeats");
+    }
+}

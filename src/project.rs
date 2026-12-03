@@ -223,6 +223,20 @@ impl Project {
         RecordId::new(format!("{}-{}-{}", who.short(), now, self.seq))
     }
 
+    /// An invite id: `i` and 32 hex digits, 128 bits from the OS random source. An invite id
+    /// travels in links, so it must not be guessable from the creator, the time or a counter.
+    /// Panics only if the OS random source fails, which Linux and Android do not do once booted.
+    fn invite_id() -> RecordId {
+        let mut b = [0u8; 16];
+        getrandom::fill(&mut b).expect("the OS random source failed");
+        let mut s = String::with_capacity(33);
+        s.push('i');
+        for x in b {
+            s.push_str(&format!("{x:02x}"));
+        }
+        RecordId::new(s)
+    }
+
     fn consent_live(&self, g: &ConsentGrant) -> bool {
         !self.revocations.contains_key(&g.id) && !(g.duration == Duration::Once && self.spent.contains_key(&g.id))
     }
@@ -539,6 +553,7 @@ impl Project {
 
     /// Make an invite or link. Needs `session.invite`, and the creator's role must be allowed
     /// to invite as the spec's role (an editor may make viewer links only).
+    /// The invite id is 128 bits from the OS random source, so a link cannot be guessed.
     pub fn create_invite(&mut self, actor: &Keypair, spec: InviteSpec, now: i64) -> Result<Invite, Error> {
         let by = UserId::of_keypair(actor);
         self.require(&by, INVITE, now)?;
@@ -553,7 +568,7 @@ impl Project {
             e.chain.push(Step::DefaultDeny);
             return Err(Error::NotAllowed(Box::new(e)));
         }
-        let id = self.next_id(&by, now);
+        let id = Self::invite_id();
         let invite = Invite::sign(actor, id.clone(), &self.id, spec.clone(), now)?;
         self.invites.insert(id.clone(), InviteState { invite: invite.clone(), uses: 0, revoked_ms: None });
         self.log(actor, AuditKind::InviteCreated { invite: id, role: spec.role, to: spec.to }, now)?;
