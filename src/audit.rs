@@ -196,6 +196,20 @@ impl AuditEntry {
         Ok(e)
     }
 
+    /// The entry an owner signs on their own node to record a grant they gave, for the host to
+    /// take in with [`crate::Project::accept_consent_logged`].
+    pub fn for_grant(owner: &Keypair, g: &crate::records::ConsentGrant) -> Result<AuditEntry, SignError> {
+        let kind =
+            AuditKind::ConsentGranted { grant: g.id.clone(), owner: g.owner.clone(), grantee: g.grantee.clone(), permission: g.permission.clone() };
+        AuditEntry::sign(owner, &format!("{}-granted", g.id), kind, g.granted_ms)
+    }
+
+    /// The entry an owner signs to record a revocation, for
+    /// [`crate::Project::accept_revocation_logged`].
+    pub fn for_revocation(owner: &Keypair, r: &crate::records::Revocation) -> Result<AuditEntry, SignError> {
+        AuditEntry::sign(owner, &format!("{}-revoked", r.grant), AuditKind::ConsentRevoked { grant: r.grant.clone() }, r.at_ms)
+    }
+
     /// Whether the signature is the actor's.
     pub fn verify(&self) -> bool {
         signed_by(&self.by, &self.key, &self.bytes(), &self.sig)

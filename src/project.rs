@@ -540,6 +540,36 @@ impl Project {
         Ok(())
     }
 
+    /// Take in a grant from another node together with the audit entry its owner signed for it
+    /// ([`AuditEntry::for_grant`]), so the grant shows in the audit as the owner's act. The entry
+    /// must be the owner's and describe this grant.
+    pub fn accept_consent_logged(&mut self, g: ConsentGrant, entry: AuditEntry) -> Result<(), Error> {
+        let want =
+            AuditKind::ConsentGranted { grant: g.id.clone(), owner: g.owner.clone(), grantee: g.grantee.clone(), permission: g.permission.clone() };
+        if !entry.verify() || entry.by != g.owner || entry.kind != want {
+            return Err(Error::BadSignature);
+        }
+        if self.audit.entries().iter().any(|e| e.id == entry.id) {
+            return Err(Error::Duplicate);
+        }
+        self.accept_consent(g)?;
+        self.audit.push(entry);
+        Ok(())
+    }
+
+    /// Take in a revocation with the audit entry its owner signed ([`AuditEntry::for_revocation`]).
+    pub fn accept_revocation_logged(&mut self, r: Revocation, entry: AuditEntry) -> Result<(), Error> {
+        if !entry.verify() || entry.by != r.owner || entry.kind != (AuditKind::ConsentRevoked { grant: r.grant.clone() }) {
+            return Err(Error::BadSignature);
+        }
+        let fresh = !self.audit.entries().iter().any(|e| e.id == entry.id);
+        self.accept_revocation(r)?;
+        if fresh {
+            self.audit.push(entry);
+        }
+        Ok(())
+    }
+
     /// Mark a `Once` grant as used (one take). Other grants are unaffected.
     pub fn spend_consent(&mut self, grant: &RecordId, now: i64) -> Result<(), Error> {
         let g = self.consents.iter().find(|g| &g.id == grant).ok_or(Error::NoSuchRecord)?;

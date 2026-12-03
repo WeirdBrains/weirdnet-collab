@@ -4,6 +4,7 @@
 
 ### Added
 
+- `Project::accept_consent_logged` and `accept_revocation_logged` take in a grant or revocation from the owner's node with the audit entry the owner signed for it (`AuditEntry::for_grant`, `for_revocation`), so remote consent shows in the audit as the owner's act. The plain `accept_consent` and `accept_revocation` still log nothing.
 - `chat`: a project's text chat kept by the host. `ChatMessage` is signed by its author with a 128-bit random id and can mention members. `ChatLog` takes posts, reactions and deletions, checks `ChatPerms` (read, write, manage) against the project on every call, keeps all history (a deleted message keeps its place with its text removed) and answers `since(seq)` so a client catches up. Muting is a member rule that denies write.
 
 ## [0.1.1] - 2026-12-02
