@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added
+
+- `handover`: host handover. `Project::hand_over` signs a `Handover` of the host role to a member, either `Leave` (the host is leaving now) or `Standby` (given ahead of time, for when the host can no longer be reached). `Project::accept_handover` applies it to the successor's copy: the roles swap, the handover is kept (`Project::handovers`) and a `HostHandedOver` audit entry is logged under the new host's key. A handover from anyone but the current host, for another project or addressed to someone else is refused.
+
+### Changed
+
+- `AuditKind` gains `HostHandedOver`, so matches over it need a new arm.
+
 ## [0.2.0] - 2026-12-03
 
 ### Added

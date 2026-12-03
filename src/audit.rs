@@ -110,6 +110,16 @@ pub enum AuditKind {
         /// Whether it is open now.
         open: bool,
     },
+    /// The host role moved. Logged by the new host; the old host's signed handover is kept in
+    /// the project.
+    HostHandedOver {
+        /// The old host.
+        from: UserId,
+        /// The new host.
+        to: UserId,
+        /// Whether the old host left on purpose (false: a standby handover was used).
+        left: bool,
+    },
 }
 
 impl AuditKind {
@@ -137,6 +147,7 @@ impl AuditKind {
             }
             AuditKind::ConsentRevoked { grant } => e.u8(12).s(grant.as_str()),
             AuditKind::SessionOpen { open } => e.u8(13).u8(*open as u8),
+            AuditKind::HostHandedOver { from, to, left } => e.u8(14).s(from.as_str()).s(to.as_str()).u8(*left as u8),
         }
     }
 
@@ -152,6 +163,7 @@ impl AuditKind {
             | AuditKind::JoinRequested { user: u, .. }
             | AuditKind::JoinDenied { user: u } => u == user,
             AuditKind::InviteCreated { to, .. } => to.as_ref() == Some(user),
+            AuditKind::HostHandedOver { from, to, .. } => from == user || to == user,
             AuditKind::ConsentGranted { owner, grantee, .. } => owner == user || grantee == user,
             AuditKind::RuleRemoved { .. } | AuditKind::InviteRevoked { .. } | AuditKind::ConsentRevoked { .. } | AuditKind::SessionOpen { .. } => {
                 false

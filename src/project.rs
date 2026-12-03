@@ -1,6 +1,7 @@
 //! A project: members, roles, rules, consent, invites and the audit log, and the decision.
 use crate::audit::{AuditDeletion, AuditEntry, AuditKind, AuditLog};
 use crate::decision::{Decision, Explained, Step};
+use crate::handover::{Handover, HandoverKind};
 use crate::ids::{Permission, ProjectId, RecordId, RoleId, StreamId};
 use crate::invite::{Approval, Invite, InviteError, InviteSpec, InviteState, JoinRequest, Redeemed};
 use crate::records::{ConsentGrant, Duration, Effect, GrantStreams, Revocation, Rule, SignError, Subject};
@@ -122,6 +123,8 @@ pub struct Project {
     audit: AuditLog,
     open: bool,
     seq: u64,
+    #[serde(default)]
+    handovers: Vec<Handover>,
 }
 
 impl Project {
@@ -146,6 +149,7 @@ impl Project {
             audit: AuditLog::default(),
             open: true,
             seq: 0,
+            handovers: Vec::new(),
         })
     }
 
@@ -351,6 +355,51 @@ impl Project {
         let id = self.next_id(&by, now);
         self.audit.push(AuditEntry::sign(actor, id.as_str(), kind, now)?);
         Ok(())
+    }
+
+    // ---- host handover ----------------------------------------------------------------------
+
+    /// Sign a handover of the host role to the member `to`. Only the host can.
+    pub fn hand_over(&self, host: &Keypair, to: &UserId, kind: HandoverKind, now: i64) -> Result<Handover, Error> {
+        if UserId::of_keypair(host) != self.host {
+            return Err(Error::NotOwner);
+        }
+        if to == &self.host || self.bans.contains(to) || !self.members.contains_key(to) {
+            return Err(Error::NotMember);
+        }
+        Ok(Handover::sign(host, &self.id, to, kind, now)?)
+    }
+
+    /// Become host on your own copy of the project with a handover the current host signed to
+    /// you. The roles swap: you get the host role, the old host gets the role you had. The
+    /// handover is kept and the change is logged under your key.
+    pub fn accept_handover(&mut self, me: &Keypair, h: &Handover, now: i64) -> Result<(), Error> {
+        let me_id = UserId::of_keypair(me);
+        if h.project != self.id {
+            return Err(Error::WrongProject);
+        }
+        if !h.verify() || h.from != self.host {
+            return Err(Error::BadSignature);
+        }
+        if h.to != me_id || self.bans.contains(&me_id) {
+            return Err(Error::NotMember);
+        }
+        let mine = self.members.get(&me_id).map(|m| m.role.clone()).ok_or(Error::NotMember)?;
+        let host_role = self.roles.host_role().cloned().ok_or(Error::UnknownRole)?;
+        if let Some(old) = self.members.get_mut(&h.from) {
+            old.role = mine;
+        }
+        if let Some(m) = self.members.get_mut(&me_id) {
+            m.role = host_role;
+        }
+        let from = std::mem::replace(&mut self.host, me_id.clone());
+        self.handovers.push(h.clone());
+        self.log(me, AuditKind::HostHandedOver { from, to: me_id, left: h.kind == HandoverKind::Leave }, now)
+    }
+
+    /// Every handover that made a later host, oldest first.
+    pub fn handovers(&self) -> &[Handover] {
+        &self.handovers
     }
 
     // ---- members, roles, bans --------------------------------------------------------------
