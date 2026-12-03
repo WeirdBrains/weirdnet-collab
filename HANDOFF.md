@@ -2,6 +2,14 @@
 
 Running log for [weirdnet-collab](https://github.com/WeirdBrains/weirdnet-collab), newest first. Shared rules: the collective `AGENTS.md` and this repo's [AGENTS.md](AGENTS.md).
 
+## 2026-12-03 - Released 0.3.0: host handover
+
+**What changed:** a `handover` module. The host signs a `Handover` of the host role to a member (`Project::hand_over`), as `Leave` or as a `Standby` given ahead of time for when the host can no longer be reached. The member applies it to its own copy (`Project::accept_handover`): roles swap, the record is kept in `Project::handovers`, and a `HostHandedOver` audit entry is logged under the new host's key. Forged, misdirected and stale handovers are refused. `AuditKind` gains a variant, which is why this is 0.3. One new test (27 in all).
+
+**Why:** the drum machine's P6b: read-only members, and the host role moving to another member when the host leaves.
+
+**Release:** tag v0.3.0, published on crates.io after green CI on 4bbb0dd.
+
 ## 2026-12-03 - Released 0.2.0: chat, and remote consent in the audit
 
 **What changed:** a `chat` module (signed project messages with mentions, reactions, deletion by the author or `chat.manage`, all history, `since(seq)` catch-up; permissions checked on every call, so a mute, override or ban applies to the next message). `Project::accept_consent_logged` and `accept_revocation_logged` take in a grant or revocation together with an audit entry the owner signed on their node (`AuditEntry::for_grant`, `for_revocation`), so it shows in the audit as the owner's act; an entry that is not the owner's or describes another grant is refused. Two new test files (26 tests in all).
