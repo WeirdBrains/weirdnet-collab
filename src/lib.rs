@@ -29,6 +29,7 @@
 #![forbid(unsafe_code)]
 
 pub mod audit;
+pub mod chat;
 pub mod decision;
 mod enc;
 pub mod ids;
@@ -38,6 +39,7 @@ pub mod records;
 pub mod roles;
 
 pub use audit::{AuditDeletion, AuditEntry, AuditKind, AuditLog};
+pub use chat::{ChatError, ChatItem, ChatLog, ChatMessage, ChatPerms};
 pub use decision::{Decision, Explained, Step};
 pub use ids::{Permission, ProjectId, RecordId, RoleId, StreamId};
 pub use invite::{Approval, Invite, InviteError, InviteSpec, InviteState, JoinRequest, Redeemed};
