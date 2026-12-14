@@ -2,6 +2,13 @@
 
 Running log for [weirdnet-collab](https://github.com/WeirdBrains/weirdnet-collab), newest first. Shared rules: the collective `AGENTS.md` and this repo's [AGENTS.md](AGENTS.md).
 
+## 2026-12-14 - v0.4.0 released
+
+- What changed: released v0.4.0 with the release tool from [f060644](https://github.com/WeirdBrains/weirdnet-collab/commit/f060644de18fbab0374d23f9c6eb1902ed5bd447): release commit [075d5f3](https://github.com/WeirdBrains/weirdnet-collab/commit/075d5f3a64a2e3be6cf981c041285c0e6cda0eb8), tag [v0.4.0](https://github.com/WeirdBrains/weirdnet-collab/releases/tag/v0.4.0), on [crates.io](https://crates.io/crates/weirdnet-collab/0.4.0) and [docs.rs](https://docs.rs/weirdnet-collab/0.4.0).
+- Checks run: the release tool checks before the commit; CI on the release commit passed (CI run 49373261150).
+- Not tested: live networks and devices.
+- What's left and next: nothing for this release; the Weirdnet site lists v0.4.0.
+
 ## 2026-12-14 - weirdnet-net 0.9 (release 0.4.0)
 
 - What changed: weirdnet-net 0.8.2 → 0.9.0 and weirdnet-contacts 0.1 → 0.2.0; no code changes were needed. Commit: the one that adds this entry.
