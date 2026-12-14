@@ -2,6 +2,13 @@
 
 Running log for [weirdnet-collab](https://github.com/WeirdBrains/weirdnet-collab), newest first. Shared rules: the collective `AGENTS.md` and this repo's [AGENTS.md](AGENTS.md).
 
+## 2026-12-14 - weirdnet-net 0.9 (release 0.4.0)
+
+- What changed: weirdnet-net 0.8.2 → 0.9.0 and weirdnet-contacts 0.1 → 0.2.0; no code changes were needed. Commit: the one that adds this entry.
+- Checks run: `cargo fmt --check`, `cargo clippy --locked --all-targets --all-features -- -D warnings`, `cargo test --locked --all-features` and `cargo test --locked`, against the published weirdnet-net 0.9 crates.
+- Not tested: live networks and devices.
+- What's left and next: release v0.4.0 with the release tool from this commit once CI is green, then update the version on the Weirdnet site.
+
 ## 2026-12-03 - Released 0.3.0: host handover
 
 **What changed:** a `handover` module. The host signs a `Handover` of the host role to a member (`Project::hand_over`), as `Leave` or as a `Standby` given ahead of time for when the host can no longer be reached. The member applies it to its own copy (`Project::accept_handover`): roles swap, the record is kept in `Project::handovers`, and a `HostHandedOver` audit entry is logged under the new host's key. Forged, misdirected and stale handovers are refused. `AuditKind` gains a variant, which is why this is 0.3. One new test (27 in all).
